@@ -1,4 +1,4 @@
-const CACHE_NAME = 'fkyc-edubook-shell-v1';
+const CACHE_NAME = 'fkyc-edubook-shell-v2';
 const SHELL_ASSETS = [
   './',
   './index.html',
@@ -27,6 +27,20 @@ self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   const reqUrl = new URL(event.request.url);
   if (reqUrl.origin !== self.location.origin) return;
+  // Network-first for HTML/manifest so installed PWAs receive updates immediately!
+  const isNav = event.request.mode === 'navigate' || reqUrl.pathname.endsWith('/') || reqUrl.pathname.endsWith('.html') || reqUrl.pathname.endsWith('.json');
+  if (isNav) {
+    event.respondWith(
+      fetch(event.request).then((resp) => {
+        if (resp && resp.status === 200) {
+          const clone = resp.clone();
+          caches.open(CACHE_NAME).then((c) => c.put(event.request, clone));
+        }
+        return resp;
+      }).catch(() => caches.match(event.request))
+    );
+    return;
+  }
   event.respondWith(
     caches.match(event.request).then((cached) => {
       const networkFetch = fetch(event.request).then((resp) => {

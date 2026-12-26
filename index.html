@@ -2,10 +2,10 @@
 <html lang="zh-HK">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>救恩預約 · 粉嶺救恩書院 EduBook Pro</title>
   <meta name="description" content="粉嶺救恩書院場地、設備及活動資源預約系統">
-  <meta name="theme-color" content="#14532d">
+  <meta name="theme-color" content="#0b1120">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -17,29 +17,75 @@
     :root { color-scheme: dark; }
     * { box-sizing: border-box; }
     html, body {
-      margin: 0; padding: 0; min-height: 100%;
+      margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
       font-family: -apple-system, BlinkMacSystemFont, "PingFang HK", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
-      background: radial-gradient(circle at 25% 15%, #1b6539 0%, #103b22 52%, #071b10 100%);
+      background: #0b1120;
       color: #f8fafc;
-      display: flex; align-items: center; justify-content: center;
     }
-    .wrap {
-      width: 100%; max-width: 390px; padding: 20px 18px;
-      display: flex; flex-direction: column; align-items: center; text-align: center;
+    /* 全螢幕無網址列容器（徹底消除頂部 X script.google.com ⋮ 橫條！） */
+    #appStage {
+      position: fixed; inset: 0; width: 100%; height: 100dvh;
+      display: none; background: #0b1120;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
     }
+    #appStage.is-active { display: block; }
+    #gasFrame {
+      width: 100%; height: 100%; border: 0; display: block; background: #0b1120;
+    }
+    #appSplashOverlay {
+      position: fixed; inset: 0; z-index: 20;
+      background: radial-gradient(circle at 25% 15%, #164e30 0%, #0b192c 60%, #070b14 100%);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+      padding: 20px; text-align: center; transition: opacity 0.28s ease;
+    }
+    #appSplashOverlay.is-hidden { opacity: 0; pointer-events: none; }
+    .splash-icon {
+      width: 96px; height: 96px; border-radius: 22px;
+      box-shadow: 0 12px 28px rgba(0,0,0,0.45);
+      border: 2px solid rgba(254,240,138,0.45);
+    }
+    .spinner {
+      width: 26px; height: 26px; border-radius: 50%;
+      border: 3px solid rgba(134, 239, 172, 0.25);
+      border-top-color: #86efac;
+      animation: spin 0.75s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    /* 僅於首次未登入／載入逾時才顯示之低調登入救援條 */
+    #loginRescueBar {
+      position: fixed; left: 12px; right: 12px; bottom: 14px; z-index: 30;
+      display: none; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 9px 12px; border-radius: 12px;
+      background: rgba(15, 23, 42, 0.94); border: 1px solid rgba(56, 189, 248, 0.5);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+      font-size: 12px; color: #e2e8f0;
+    }
+    #loginRescueBar.is-show { display: flex; }
+    .rescue-btn {
+      padding: 5px 10px; border-radius: 8px; border: none; font-size: 12px; font-weight: 800;
+      background: #0284c7; color: #fff; text-decoration: none; white-space: nowrap; cursor: pointer;
+    }
+
+    /* 首次瀏覽器安裝引導頁 */
+    #setupWrap {
+      position: fixed; inset: 0; overflow-y: auto;
+      background: radial-gradient(circle at 25% 15%, #1b6539 0%, #103b22 52%, #071b10 100%);
+      display: none; align-items: center; justify-content: center; padding: 20px 18px;
+    }
+    #setupWrap.is-active { display: flex; }
     .card {
-      width: 100%; border-radius: 22px; padding: 24px 20px 20px;
-      background: rgba(10, 26, 17, 0.72);
+      width: 100%; max-width: 390px; border-radius: 22px; padding: 24px 20px 20px;
+      background: rgba(10, 26, 17, 0.76);
       border: 1px solid rgba(254, 240, 138, 0.28);
       box-shadow: 0 22px 48px rgba(0, 0, 0, 0.45);
       backdrop-filter: blur(10px);
-      display: flex; flex-direction: column; align-items: center; gap: 14px;
+      display: flex; flex-direction: column; align-items: center; gap: 13px; text-align: center;
     }
     .app-icon {
-      width: 106px; height: 106px; border-radius: 24px;
+      width: 104px; height: 104px; border-radius: 24px;
       box-shadow: 0 12px 26px rgba(0, 0, 0, 0.42);
-      border: 2px solid rgba(254, 240, 138, 0.45);
-      display: block;
+      border: 2px solid rgba(254, 240, 138, 0.45); display: block;
     }
     .title { font-size: 20px; font-weight: 900; letter-spacing: 0.5px; color: #fef08a; margin: 2px 0 0; }
     .sub { font-size: 13px; color: #cbd5e1; line-height: 1.45; margin: -6px 0 0; }
@@ -47,8 +93,7 @@
       width: 100%; border: none; border-radius: 13px; padding: 13px 16px;
       font-size: 15px; font-weight: 800; cursor: pointer;
       display: flex; align-items: center; justify-content: center; gap: 8px;
-      transition: transform 0.12s ease, opacity 0.15s ease;
-      text-decoration: none;
+      transition: transform 0.12s ease; text-decoration: none;
     }
     .btn:active { transform: scale(0.98); }
     .btn-primary {
@@ -73,49 +118,55 @@
       font-size: 12px; color: #cbd5e1; cursor: pointer; user-select: none;
     }
     .auto-row input { width: 16px; height: 16px; accent-color: #22c55e; }
-    .launching-msg {
-      display: none; flex-direction: column; align-items: center; gap: 10px;
-      padding: 8px 0; font-size: 14px; font-weight: 700; color: #86efac;
-    }
-    .spinner {
-      width: 26px; height: 26px; border-radius: 50%;
-      border: 3px solid rgba(134, 239, 172, 0.25);
-      border-top-color: #86efac;
-      animation: spin 0.75s linear infinite;
-    }
-    @keyframes spin { to { transform: rotate(360deg); } }
     .foot { font-size: 11px; color: rgba(226, 232, 240, 0.65); margin-top: 2px; }
   </style>
 </head>
 <body>
-  <div class="wrap">
+  <!-- 模式 1：真正全螢幕無網址列 App 容器 -->
+  <div id="appStage">
+    <div id="appSplashOverlay">
+      <img src="./icon-192.png" alt="救恩預約" class="splash-icon">
+      <div style="font-size:17px;font-weight:900;color:#fef08a;">粉嶺救恩書院 · 救恩預約</div>
+      <div class="spinner"></div>
+      <div style="font-size:12px;color:#94a3b8;">正在全螢幕載入預約系統…</div>
+    </div>
+    <iframe
+      id="gasFrame"
+      title="粉嶺救恩書院 EduBook Pro 預約系統"
+      allow="microphone; clipboard-write; clipboard-read; web-share; autoplay"
+      allowfullscreen
+      referrerpolicy="no-referrer-when-downgrade"
+    ></iframe>
+    <div id="loginRescueBar">
+      <span>🔐 如畫面空白或首次需登入 @fkyc.edu.hk：</span>
+      <div style="display:flex;gap:6px;align-items:center;">
+        <a id="btnDirectSignIn" class="rescue-btn" href="#">直接登入開啟</a>
+        <button type="button" onclick="document.getElementById('loginRescueBar').classList.remove('is-show')" style="background:transparent;border:none;color:#94a3b8;font-size:15px;cursor:pointer;padding:2px 4px;">✕</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 模式 2：首次於瀏覽器打開之安裝引導頁 -->
+  <div id="setupWrap">
     <div class="card">
       <img src="./icon-192.png" alt="粉嶺救恩書院 救恩預約" class="app-icon">
       <h1 class="title">粉嶺救恩書院 · 救恩預約</h1>
       <p class="sub">EduBook Pro 場地・設備・活動資源預約系統<br>請使用 <b>@fkyc.edu.hk</b> 校內帳號登入</p>
 
-      <!-- 由桌面 App 圖示啟動時直接自動進入，免再撳多下 -->
-      <div id="launchingBox" class="launching-msg">
-        <div class="spinner"></div>
-        <div>正在開啟粉嶺救恩預約系統…</div>
-        <a id="fallbackOpenLink" href="#" style="color:#7dd3fc;font-size:12px;">如未自動跳轉，請按此進入</a>
-      </div>
-
-      <!-- 首次喺瀏覽器打開：提供「一鍵安裝到桌面」＋「立即進入」 -->
-      <div id="launcherControls" style="width:100%;display:flex;flex-direction:column;gap:10px;">
+      <div style="width:100%;display:flex;flex-direction:column;gap:10px;">
         <button id="btnInstallApp" type="button" class="btn btn-install" style="display:none;">
-          📲 一鍵安裝「救恩預約」到手機桌面
+          📲 一鍵安裝「救恩預約」到手機桌面（全螢幕）
         </button>
 
         <button id="btnOpenSystem" type="button" class="btn btn-primary">
-          🚀 立即進入預約系統
+          🚀 立即全螢幕進入預約系統
         </button>
 
         <div id="platformGuide" class="guide-box"></div>
 
         <label class="auto-row">
           <input type="checkbox" id="chkAutoOpen">
-          <span>日後開此網頁直接自動進入預約系統</span>
+          <span>日後開此網頁直接進入預約系統</span>
         </label>
       </div>
 
@@ -126,44 +177,69 @@
   <script>
     // =========================================================================
     // 🔧 設定區：學校 Google Apps Script 正式部署網址（/exec）
-    //    ⚠️ 提示：以後喺 GAS 更新程式碼時，請按「管理部署作業 → 編輯(鉛筆) → 新版本 → 部署」，
-    //       咁條網址就永遠唔會變，呢個入口頁亦永遠唔使改！
+    //    ⚠️ 以後更新 GAS 請按「管理部署作業 → 編輯(鉛筆) → 新版本 → 部署」，網址永不改變
     // =========================================================================
     const TARGET_GAS_URL = 'https://script.google.com/a/macros/fkyc.edu.hk/s/AKfycbxAFCHwV4U-TlcWimr6yvfoc2zwZsoAwaVsJ-p7GEUp5kKMftJYzqcoZe82aDPyKXH7fg/exec';
 
     const AUTO_KEY = 'FKYC_SHELL_AUTO_OPEN_V1';
     let deferredPrompt = null;
 
-    // 註冊 Service Worker（令 Android Chrome 啟用真正「安裝」按鈕）
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').catch(() => {});
       });
     }
 
-    function openGasApp() {
-      const box = document.getElementById('launchingBox');
-      const ctrl = document.getElementById('launcherControls');
-      const link = document.getElementById('fallbackOpenLink');
-      if (link) link.href = TARGET_GAS_URL;
-      if (ctrl) ctrl.style.display = 'none';
-      if (box) box.style.display = 'flex';
-      window.location.replace(TARGET_GAS_URL);
+    function launchFullScreenApp() {
+      const stage = document.getElementById('appStage');
+      const setup = document.getElementById('setupWrap');
+      const frame = document.getElementById('gasFrame');
+      const splash = document.getElementById('appSplashOverlay');
+      const rescue = document.getElementById('loginRescueBar');
+      const directBtn = document.getElementById('btnDirectSignIn');
+      if (directBtn) directBtn.href = TARGET_GAS_URL;
+      if (setup) setup.classList.remove('is-active');
+      if (stage) stage.classList.add('is-active');
+
+      let loaded = false;
+      const hideSplash = () => {
+        if (splash) {
+          splash.classList.add('is-hidden');
+          setTimeout(() => { splash.style.display = 'none'; }, 320);
+        }
+      };
+
+      frame.onload = function() {
+        loaded = true;
+        hideSplash();
+      };
+
+      // 若 7 秒仍未完成載入（例如首次未登入 Google 或 iOS 阻擋第三方 Cookie），彈出底部救援條一鍵直接登入
+      setTimeout(() => {
+        if (!loaded) {
+          hideSplash();
+          if (rescue) rescue.classList.add('is-show');
+        }
+      }, 7000);
+
+      frame.src = TARGET_GAS_URL;
     }
 
-    // 判斷係咪由「已安裝嘅手機主畫面 App」打開
     const params = new URLSearchParams(window.location.search);
     const isStandalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches)
+      || (window.matchMedia && window.matchMedia('(display-mode: fullscreen)').matches)
       || window.navigator.standalone === true
       || params.get('launch') === 'app';
 
     let userAutoOpen = false;
     try { userAutoOpen = localStorage.getItem(AUTO_KEY) === '1'; } catch (e) {}
 
-    // 若由桌面 App 啟動，或用戶已勾選自動跳轉（且未帶 ?setup=1），即刻秒入預約系統
     if ((isStandalone || userAutoOpen) && params.get('setup') !== '1') {
-      openGasApp();
+      launchFullScreenApp();
     } else {
+      const setup = document.getElementById('setupWrap');
+      if (setup) setup.classList.add('is-active');
+
       const chk = document.getElementById('chkAutoOpen');
       if (chk) {
         chk.checked = userAutoOpen;
@@ -172,7 +248,7 @@
         });
       }
 
-      document.getElementById('btnOpenSystem').addEventListener('click', openGasApp);
+      document.getElementById('btnOpenSystem').addEventListener('click', launchFullScreenApp);
 
       const ua = navigator.userAgent || '';
       const isIOS = /iPhone|iPad|iPod/i.test(ua);
@@ -180,15 +256,14 @@
       const guide = document.getElementById('platformGuide');
       if (guide) {
         if (isIOS) {
-          guide.innerHTML = '<b>🍎 iPhone／iPad 裝上桌面（帶粉嶺救恩日曆圖示）：</b><br>1. 按 Safari 底部 <b>「分享 ⬆️」</b><br>2. 向下掃揀 <b>「加入主畫面」</b> → 按「新增」<br>3. 以後由桌面撳 <b>「救恩預約」</b> 即自動直入系統！';
+          guide.innerHTML = '<b>🍎 iPhone／iPad 裝上桌面（全螢幕無網址列）：</b><br>1. 按 Safari 底部 <b>「分享 ⬆️」</b><br>2. 揀 <b>「加入主畫面」</b> → 按「新增」<br>3. 如首次開啟見空白，點底部「直接登入開啟」完成一次學校登入即可！';
         } else if (isAndroid) {
-          guide.innerHTML = '<b>🤖 Android 裝上桌面（帶粉嶺救恩日曆圖示）：</b><br>如上方出現藍色 <b>「一鍵安裝」</b> 掣直接按下即可；或按 Chrome 右上 <b>「⋮」→「安裝並建立捷徑」→「安裝」</b>，桌面即現粉嶺救恩日曆圖示！';
+          guide.innerHTML = '<b>🤖 Android 裝上桌面（真正全螢幕無網址列！）：</b><br>按上方藍色 <b>「一鍵安裝」</b> 掣，或按 Chrome 右上 <b>「⋮」→「安裝並建立捷徑」→「安裝」</b>，桌面即現粉嶺救恩日曆圖示！';
         } else {
-          guide.innerHTML = '<b>💻 電腦／平板：</b>按 Chrome 網址列右側 <b>「安裝」</b> 圖示即可變成獨立桌面視窗，或直接按上方綠色掣進入預約系統。';
+          guide.innerHTML = '<b>💻 電腦／平板：</b>按 Chrome 網址列右側 <b>「安裝」</b> 圖示即可變成獨立全螢幕視窗，或直接按上方綠色掣進入。';
         }
       }
 
-      // 捕捉 Android Chrome / Edge 原生 PWA 安裝事件
       const btnInstall = document.getElementById('btnInstallApp');
       window.addEventListener('beforeinstallprompt', (e) => {
         e.preventDefault();
@@ -202,7 +277,7 @@
           try {
             const choice = await deferredPrompt.userChoice;
             if (choice && choice.outcome === 'accepted') {
-              btnInstall.textContent = '✅ 已安裝到手機桌面！';
+              btnInstall.textContent = '✅ 已安裝全螢幕 App 到手機桌面！';
               btnInstall.disabled = true;
             }
           } catch (err) {}
@@ -212,7 +287,7 @@
       window.addEventListener('appinstalled', () => {
         if (btnInstall) {
           btnInstall.style.display = 'flex';
-          btnInstall.textContent = '✅ 已安裝到手機桌面（救恩預約）！';
+          btnInstall.textContent = '✅ 已安裝全螢幕 App（救恩預約）！';
           btnInstall.disabled = true;
         }
       });
